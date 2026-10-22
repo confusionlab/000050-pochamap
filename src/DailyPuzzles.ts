@@ -1,4 +1,7 @@
 import { puzzles, type Puzzle } from "./data.ts";
+import { queuedPuzzles } from "./DailyPuzzleQueue.ts";
+
+const queueByDate = new Map(queuedPuzzles.map(puzzle => [puzzle.round!.dateKey, puzzle]));
 
 export const JOURNEY_START = "2026-10-02";
 export const JOURNEY_TIME_ZONE = "Asia/Seoul";
@@ -62,9 +65,15 @@ export function sudokuSolutions(initial: number[], limit = 2): number[][] {
 const rotation = [9, 15, 6, 10, 11, 22, 16];
 
 export function dailyPuzzle(key: string): Puzzle {
+  const queued = queueByDate.get(key);
+  return queued ? structuredClone(queued) : generateDailyPuzzle(key);
+}
+
+// Keep the original date seed unless a future round needs a fresh board.
+export function generateDailyPuzzle(key: string, variation = 0): Puzzle {
   const index = dayIndex(key);
   if (index < 0 || !/^\d{4}-\d{2}-\d{2}$/.test(key) || addDays(key, 0) !== key) throw new Error("Invalid puzzle date");
-  const id = index === 0 ? 26 : rotation[index % rotation.length], seed = seedFor(key), roll = random(seed);
+  const id = index === 0 ? 26 : rotation[index % rotation.length], seed = seedFor(variation ? `${key}:${variation}` : key), roll = random(seed);
   const number = (low: number, high: number) => low + Math.floor(roll() * (high - low + 1));
   const p: Puzzle = { ...puzzles.find(p => p.id === id)!, round: { dateKey: key, seed } };
   if (id === 9) {

@@ -9,6 +9,7 @@
     "preview": "vite preview --host 0.0.0.0",
     "verify:visual": "node --experimental-strip-types scripts/verify-visual-puzzles.ts",
     "verify:daily": "node --experimental-strip-types scripts/verify-daily-puzzles.ts",
+    "generate:queue": "node --experimental-strip-types scripts/generate-daily-queue.ts",
     "verify:target": "node --experimental-strip-types scripts/verify-target-puzzles.ts"
   },
   "dependencies": {

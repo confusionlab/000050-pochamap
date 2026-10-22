@@ -1,6 +1,27 @@
 import assert from 'node:assert/strict';
-import { addDays, cleanProgress, dailyPuzzle, dayKeyAt, dayIndex, JOURNEY_START, nextUnlockAt, streakFor, sudokuSolutions } from '../src/DailyPuzzles.ts';
+import { addDays, cleanProgress, dailyPuzzle, dayKeyAt, dayIndex, generateDailyPuzzle, JOURNEY_START, nextUnlockAt, streakFor, sudokuSolutions } from '../src/DailyPuzzles.ts';
+import { QUEUE_END, QUEUE_PRESERVE_THROUGH, queuedPuzzles } from '../src/DailyPuzzleQueue.ts';
 import { makeMaze } from '../src/MazeModel.ts';
+import { puzzleFingerprint } from './daily-puzzle-fingerprint.ts';
+
+assert.equal(QUEUE_END, '2026-12-31');
+assert.equal(queuedPuzzles.length, dayIndex(QUEUE_END) + 1, 'Saved queue must cover every date from launch through year end');
+const seenBoards = new Set<string>();
+for (const [index, puzzle] of queuedPuzzles.entries()) {
+  const date = addDays(JOURNEY_START, index);
+  assert.equal(puzzle.round!.dateKey, date, 'Queue dates must be ordered without gaps or duplicates');
+  assert.deepEqual(dailyPuzzle(date), puzzle, 'The daily map and admin must use the saved round');
+  if (date <= QUEUE_PRESERVE_THROUGH) assert.deepEqual(puzzle, JSON.parse(JSON.stringify(generateDailyPuzzle(date))), 'Already released rounds must keep their original content');
+  const fingerprint = puzzleFingerprint(puzzle);
+  if (date > QUEUE_PRESERVE_THROUGH) assert(!seenBoards.has(fingerprint), `Future board repeats an earlier puzzle: ${date}`);
+  seenBoards.add(fingerprint);
+}
+assert.deepEqual(dailyPuzzle(addDays(QUEUE_END, 1)), generateDailyPuzzle(addDays(QUEUE_END, 1)), 'Automatic daily generation continues after the queue');
+const mutable = dailyPuzzle('2026-12-31');
+mutable.visual.push('changed');
+mutable.round!.seed = 0;
+assert.deepEqual(dailyPuzzle('2026-12-31'), queuedPuzzles.at(-1), 'Opening or resetting a round cannot mutate the saved queue');
+console.log(`${queuedPuzzles.length} saved rounds cover launch through ${QUEUE_END}, with no repeated future boards and unchanged released rounds.`);
 
 const families = new Set<number>();
 for (let day = 0; day < 730; day++) {

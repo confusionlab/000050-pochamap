@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Character, PictureText } from "./Characters";
 import { DailyDialog } from "./DailyDialog";
 import { addDays, dailyPuzzle, dayIndex, dayKeyAt, formatDay, JOURNEY_START } from "./DailyPuzzles";
+import { QUEUE_END, queuedPuzzles } from "./DailyPuzzleQueue";
 import "./admin.css";
 
 const firstMonth = JOURNEY_START.slice(0, 7);
@@ -69,7 +70,7 @@ export default function AdminPage() {
           </table>
         </div>
       </section>
-      <p className="admin-note">Browse any month to see its exact daily rounds. Previews don’t earn stars or unlock days on the map.</p>
+      <p className="admin-note">{queuedPuzzles.length} daily puzzles saved through {formatDay(QUEUE_END, true)}. {queuedPuzzles.filter(puzzle => puzzle.round!.dateKey > today).length} upcoming puzzles in the saved queue. Browse any month to preview its rounds; dates after the saved queue are generated automatically. Previews don’t earn stars or unlock days on the map.</p>
     </main>
     {preview && <DailyDialog key={selected} puzzle={preview} preview onClose={() => setSelected(null)} onComplete={() => {}} />}
   </div>;

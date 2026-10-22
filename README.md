@@ -6,7 +6,7 @@ A daily puzzle adventure with Pochaco. The home page is a scrolling illustrated 
 
 - One new puzzle unlocks at midnight in Korea Standard Time (Asia/Seoul). The calendar refreshes at midnight, every 15 seconds, and when the tab becomes visible.
 - Day 1 is the water puzzle on October 2, 2026, at 00:00 KST. No puzzle dates exist before launch. Before then, the map shows locked upcoming days and the launch time. Stars from earlier test dates are excluded.
-- A date always generates the same puzzle. Seven families rotate: number patterns, corridor mazes, number machines, picture equations, small Sudoku, solid 3D block stacks, and keys-and-doors mazes.
+- Daily rounds are saved through December 31, 2026: 91 puzzles from launch, including 70 upcoming rounds after October 22. Released rounds retain their original content; future boards are checked against earlier rounds to avoid exact repeats. Seven families rotate: number patterns, corridor mazes, number machines, picture equations, small Sudoku, solid 3D block stacks, and keys-and-doors mazes. Dates after the saved queue continue to generate deterministically.
 - Completed dates persist in this browser's localStorage (`pochamap.daily.v1`) and sync between tabs. There are no accounts or cross-device sync. An unfinished board starts fresh when reopened.
 - Unlocking is a client-side calendar feature; it is not a server-enforced access restriction.
 - Numbers use fixed single-digit input holders. Given number tiles and physical pieces use drag/tap controls. Mazes support continuous dragging and keyboard movement. Block stacks use Three.js.
@@ -26,11 +26,11 @@ npx --yes --package=node@24 node scripts/verify-daily-puzzles.ts
 npx --yes --package=node@24 node scripts/verify-visual-puzzles.ts
 ```
 
-The daily checks cover 730 generated rounds, independent arithmetic answers, unique Sudoku solutions, maze/key reachability, launch-date and KST midnight unlocks, progress validation, and streak counting. Browser verification also completes the daily families, reloads saved stars, checks future locks, and exercises phone layouts and a midnight transition.
+The daily checks cover the saved queue's date coverage, unchanged released rounds, future-board uniqueness, and 730 daily rounds with independent arithmetic answers, unique Sudoku solutions, maze/key reachability, launch-date and KST midnight unlocks, progress validation, and streak counting. Browser verification also completes the daily families, reloads saved stars, checks future locks, and exercises phone layouts and a midnight transition.
 
 ## Files
 
-`src/JourneyPage.tsx` renders the map and persists progress. `src/DailyPuzzles.ts` owns the date schedule and deterministic generators. `src/DailyDialog.tsx` opens each day with the existing game controls. `src/journey.css` styles the daily page.
+`src/JourneyPage.tsx` renders the map and persists progress. `src/DailyPuzzles.ts` owns the date schedule and deterministic generators. `src/DailyPuzzleQueue.ts` stores the saved rounds through year end. `npm run generate:queue` (Node 24) reproduces this queue, preserving the rounds through October 22 and rerolling exact future-board duplicates. `src/DailyDialog.tsx` opens each day with the existing game controls. `src/journey.css` styles the daily page.
 
 `/admin` shows the exact daily schedule by month, beginning October 2, 2026. Any future month can be selected; Preview opens that date's generated puzzle without awarding stars or changing player progress. This page is publicly accessible by URL and has no authentication. `vercel.json` supports direct navigation and refreshes on `/admin`.
 
